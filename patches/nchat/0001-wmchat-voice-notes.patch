@@ -12,10 +12,10 @@ note. Other audio files are unchanged.
 Applied automatically by nchat-ui's build.rs; candidate for an upstream PR to nchat.
 ---
 diff --git a/lib/wmchat/go/gowm.go b/lib/wmchat/go/gowm.go
-index 21b0934f..fc3aca88 100644
+index 97076d83..32b2ada2 100644
 --- a/lib/wmchat/go/gowm.go
 +++ b/lib/wmchat/go/gowm.go
-@@ -3572,6 +3572,7 @@ func WmSendMessage(connId int, chatId string, text string, quotedId string, quot
+@@ -3566,6 +3566,7 @@ func WmSendMessage(connId int, chatId string, text string, quotedId string, quot
  				FileLength:    proto.Uint64(uint64(len(data))),
  				ContextInfo:   &contextInfo,
  			}

@@ -1369,8 +1369,8 @@ impl State {
         for (sender, id) in to_mark {
             ffi::mark_read(&key.0, &key.1, &sender, &id);
         }
-        // newest first, and only a few per update: old WhatsApp media makes nchat ask the
-        // phone to re-upload each file (media retry), which shouldn't happen in bulk
+        // newest first, and only a few per update, so opening a chat with a long history
+        // doesn't start dozens of downloads at once
         to_download.sort_by(|a, b| b.0.cmp(&a.0));
         let mut started = 0;
         for (_, id, file_id) in to_download {
@@ -3227,8 +3227,8 @@ fn file_note(m: &Message, kind: FileKind) -> (String, bool) {
             .into(),
             true,
         ),
-        2 => ("Downloading… (older media is fetched from your phone, keep it online)".into(), true),
-        3 if has_id => ("Download failed. Older media can expire on the server; click to retry".into(), true),
+        2 => ("Downloading…".into(), true),
+        3 if has_id => ("Download failed. Media older than about a month may no longer be available; click to retry".into(), true),
         3 => ("Download failed".into(), false),
         0 if has_id => ("Click to download".into(), true),
         0 => ("Not available: the service didn't include this file (e.g. in the synced history)".into(), false),

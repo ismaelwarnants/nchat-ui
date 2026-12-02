@@ -83,8 +83,8 @@ used, just like terminal nchat. Don't give such builds to others.
 The rest of this document covers building from source and how nchat-ui works inside.
 
 > Built against nchat `master` @ `25a9bd3` (2026-11-22), included as a git submodule.
-> nchat's source isn't edited in the repository: two small patches in `patches/nchat/`
-> (WhatsApp media re-download and voice notes) are applied at build time.
+> nchat's source isn't edited in the repository: one small patch in `patches/nchat/`
+> (WhatsApp voice notes) is applied at build time.
 
 ## Quick start
 
@@ -480,7 +480,7 @@ Safeguards:
 
 1. **Pin nchat as a submodule.** Updating is: bump, `cargo build`, run tests.
    One deliberate exception to "never modify nchat": `patches/nchat/*.patch` (currently
-   only media retry) are applied to the checkout by `build.rs`. The build detects an
+   only voice notes) are applied to the checkout by `build.rs`. The build detects an
    already-applied patch, re-applies it after an update, and **stops with an error** if
    it no longer applies, so a conflicting upstream change can't slip through silently.
    `scripts/update-nchat.sh` takes the patches off before switching versions. The
@@ -532,7 +532,7 @@ nchat itself doesn't support it, so nchat-ui can't either without changing nchat
 | Profile pictures | **no** | no: initials avatars |
 | "About"/status text, contact details beyond name + phone | **no** | no |
 | Calls, stories/status updates, communities, disappearing-message settings, locked chats, starred messages, chat themes | **no** | no |
-| Re-download expired old media (WhatsApp "media retry") | **no** | yes, via the carried nchat patch (phone must be online) |
+| Re-download expired old media (WhatsApp "media retry") | **no** | **no**: not possible at the moment, see below |
 
 **Channels and Status:** WhatsApp channels (`…@newsletter`) and Telegram channels get their
 own *Channels* tab (kept out of *All*, no notifications, like WhatsApp). WhatsApp status
@@ -543,7 +543,7 @@ being sent by the channel itself, since nchat doesn't expose Telegram's channel 
 
 **Voice notes:** with the message box empty, the send button becomes a microphone. The
 recording is encoded like WhatsApp's own (Ogg/Opus, mono, 48 kHz) with a duration and
-waveform, and nchat (patch `0002-wmchat-voice-notes`) sends it as a real voice note
+waveform, and nchat (patch `0001-wmchat-voice-notes`) sends it as a real voice note
 (`PTT`), not an audio file. On Telegram it currently arrives as an audio file.
 
 **Files:** drag files from a file manager onto a chat, or paste them (Ctrl+V on files
@@ -562,21 +562,16 @@ list, bubble roundness, chat background and bubble colours, 12/24-hour clock, ch
 filters (All / Unread / Groups / Archived), mark all as read, contact/group info panel.
 Settings are saved in `~/.config/nchat-ui/settings.conf`; nchat's own config is untouched.
 
-### Media from before you linked WhatsApp (patched)
+### Older media that no longer downloads
 
-Attachments that arrive through WhatsApp's one-time **history sync** (everything older
-than the moment you linked) only carry a "direct path", and WhatsApp's media servers
-answer 404/410 for most of them until the phone re-uploads the file. WhatsApp Web asks
-for that automatically ("media retry"); upstream nchat doesn't.
-
-nchat-ui carries two small patches: `0002-wmchat-voice-notes.patch` (send recordings as
-voice notes, see above) and, for this, `patches/nchat/0001-wmchat-media-retry.patch`:
-on a 404/410, nchat's WhatsApp backend asks your phone to re-upload the file, shows it
-as *Downloading…*, and downloads it from the new location when the phone answers. It
-also remembers that location for next time. Your **phone must be online**. If it no
-longer has the file, or doesn't answer within 60 s, the attachment shows *Download
-failed*. Automatic downloads are limited to the 15 newest attachments in view, so
-opening a chat never fires dozens of re-upload requests; click older ones to fetch them.
+WhatsApp's media links expire after about a month. After that, the media servers answer
+**403** and the attachment shows *Download failed*. WhatsApp clients can ask the phone to
+re-upload the file ("media retry"), and earlier versions of nchat-ui carried a patch for
+that. Since about 29 September 2026, the Android app re-uploads the file encrypted under a
+new key that it never sends to linked devices, so the re-upload can't be decrypted by any
+linked client, including WhatsApp Web, which fails on the same media. That patch has
+been removed. To get such a file: open it on your phone, or forward it (a forwarded
+message gets a new link and key that nchat-ui can download).
 
 ### Platforms
 

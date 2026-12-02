@@ -1,6 +1,6 @@
 //! Voice note recording: microphone -> mono 48 kHz -> Opus in Ogg (the format WhatsApp
 //! uses for voice notes), plus a "<file>.voicenote" sidecar with duration and waveform so
-//! nchat (patch 0002) sends it as a voice note instead of an audio file.
+//! nchat (patch 0001-wmchat-voice-notes) sends it as a voice note instead of an audio file.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
